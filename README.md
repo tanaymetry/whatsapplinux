@@ -8,7 +8,7 @@ You need the Rust toolchain (see `rust-toolchain.toml`). Then:
 
 ```sh
 # Linux, macOS, and Windows
-cargo install --git https://github.com/kilob/whatsapplinux.git whatsapplinux
+cargo install --git https://github.com/tanaymetry/whatsapplinux.git whatsapplinux
 ```
 
 This builds and installs `whatsapplinux` into `~/.cargo/bin` (or
@@ -23,7 +23,7 @@ This builds and installs `whatsapplinux` into `~/.cargo/bin` (or
 ## Build from source (alternative)
 
 ```sh
-git clone https://github.com/kilob/whatsapplinux.git
+git clone https://github.com/tanaymetry/whatsapplinux.git
 cd whatsapplinux
 cargo build --release
 ```
