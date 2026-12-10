@@ -2,25 +2,33 @@
 
 A small native WhatsApp client for Linux, macOS, and Windows, written in Rust with egui. It links to your phone as a companion device through whatsapp-rust, keeps an encrypted local archive, and runs without a browser engine.
 
-## Run
+## Install (no clone needed)
+
+You need the Rust toolchain (see `rust-toolchain.toml`). Then:
 
 ```sh
-cargo run
+# Linux, macOS, and Windows
+cargo install --git https://github.com/kilob/whatsapplinux.git whatsapplinux
 ```
 
-## Build a release
+This builds and installs `whatsapplinux` into `~/.cargo/bin` (or
+`%USERPROFILE%\.cargo\bin` on Windows). Run it with `whatsapplinux`.
+
+### Platform dependencies
+
+- **Linux**: `libasound2-dev`, `libpipewire-0.3-dev`, `clang`, `libclang-dev`
+- **macOS**: nothing extra beyond the Rust toolchain
+- **Windows**: nothing extra beyond the Rust toolchain
+
+## Build from source (alternative)
 
 ```sh
+git clone https://github.com/kilob/whatsapplinux.git
+cd whatsapplinux
 cargo build --release
 ```
 
 The binary is `target/release/whatsapplinux`.
-
-### Dependencies
-
-- Rust toolchain (see `rust-toolchain.toml`)
-- Linux: `libasound2-dev`, `libpipewire-0.3-dev`, `clang`, `libclang-dev`
-- macOS / Windows: nothing extra beyond the Rust toolchain
 
 ## Link your phone
 
