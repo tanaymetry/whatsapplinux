@@ -628,7 +628,7 @@ fn identity(app: &mut App, ui: &mut egui::Ui, shown: &Shown, overlay: bool) {
                 );
             }
             // Demo/test: hold this menu open for a screenshot.
-            #[cfg(any(test, feature = "demo"))]
+            #[cfg(test)]
             if can_change && app.open_timer_menu.as_deref() == Some(id) {
                 egui::Popup::open_id(ui.ctx(), response.id.with("popup"));
             }
@@ -1009,7 +1009,7 @@ fn members(app: &mut App, ui: &mut egui::Ui, shown: &Shown, window: f32, photo: 
                     more.widget_info(|| {
                         egui::WidgetInfo::labeled(egui::Role::Button, true, &label)
                     });
-                    #[cfg(any(test, feature = "demo"))]
+                    #[cfg(test)]
                     {
                         ui.ctx()
                             .data_mut(|data| data.insert_temp(member_menu_id(member), spot));
@@ -2153,7 +2153,7 @@ pub fn permission_switch_id(permission: crate::group_admin::Permission) -> egui:
 }
 
 /// Where a member's menu button was drawn, for interaction tests.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub fn member_menu_id(member: &str) -> egui::Id {
     egui::Id::unique(("group-member-menu", member))
 }
@@ -2489,3 +2489,4 @@ mod tests {
         assert!(super::groups_in_common(&app, "9@s.whatsapp.net").is_empty());
     }
 }
+

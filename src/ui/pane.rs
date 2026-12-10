@@ -172,13 +172,13 @@ pub(super) fn overlay(
         });
 }
 
-/// What a pane's header row needs beside the caption buttons ZapFast draws:
+/// What a pane's header row needs beside the caption buttons WhatsAppLinux draws:
 /// its close button and title.
 const HEADER_MIN_CONTENT: f32 = 240.0;
 
 /// The top of a pane's header, inside its frame of `margin`: at the window's
 /// top-right corner it drags the window and keeps clear of the caption
-/// buttons ZapFast draws, moving the header's row under them when the pane
+/// buttons WhatsAppLinux draws, moving the header's row under them when the pane
 /// is too narrow to share it. Call it before the row, which leaves the
 /// returned room at its left (a narrow window's page over the chat reaches
 /// both corners).
@@ -638,7 +638,7 @@ fn month_step(month: Date, direction: i32) -> Date {
 
 /// Where a search result's row keeps its widget id, by its message, for
 /// scripted demos.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub(crate) fn hit_row_id(message: &str) -> egui::Id {
     egui::Id::unique(("chat-search-hit", message))
 }
@@ -656,7 +656,7 @@ fn hit_row(
     let palette = app.palette;
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::click());
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     ui.ctx()
         .data_mut(|data| data.insert_temp(hit_row_id(&hit.id), response.id));
     if scroll_to {
@@ -931,3 +931,4 @@ mod tests {
         assert_eq!(&shown[found.expect("a match")], "המנוע");
     }
 }
+

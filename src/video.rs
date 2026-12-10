@@ -73,7 +73,7 @@ impl Status {
 /// Something the app has to act on after [`Player::poll`].
 #[derive(Debug, PartialEq, Eq)]
 pub enum Notice {
-    /// ZapFast cannot decode this video, so it should open in the system player.
+    /// WhatsAppLinux cannot decode this video, so it should open in the system player.
     Unsupported(PathBuf),
 }
 
@@ -736,7 +736,7 @@ impl Player {
     }
 
     /// Plays videos without opening the sound device.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     pub fn silence(&mut self) {
         self.audible = false;
     }
@@ -1099,14 +1099,14 @@ fn spawn_decoder(path: &Path, from: Duration, side: u32, waker: Waker) -> Receiv
 /// A video's frames in order, decoded a few ahead on their own thread, for
 /// the demo's call tiles. Waits for the decoder when it is behind, so a
 /// frame-by-frame capture always gets the picture its time asks for.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub(crate) struct Frames {
     receiver: Receiver<Delivery>,
     /// The movie's length, once the file has been read.
     pub length: Option<Duration>,
 }
 
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 impl Frames {
     /// Starts decoding `path` from its beginning, at most `side` pixels on
     /// its longest side.
@@ -1118,7 +1118,7 @@ impl Frames {
     }
 }
 
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 impl Iterator for Frames {
     type Item = (Duration, ColorImage);
 
@@ -2197,3 +2197,4 @@ mod tests {
         );
     }
 }
+

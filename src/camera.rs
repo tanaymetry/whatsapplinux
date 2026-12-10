@@ -491,7 +491,7 @@ enum Full {
         size: (usize, usize),
     },
     /// A picture already in RGBA, as tests and the demo hand over.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     Image(std::sync::Arc<egui::ColorImage>),
 }
 
@@ -511,7 +511,7 @@ impl Full {
                     0,
                 )
             }
-            #[cfg(any(test, feature = "demo"))]
+            #[cfg(test)]
             Self::Image(image) => (**image).clone(),
         }
     }
@@ -548,7 +548,7 @@ impl Viewfinder {
 
     /// A viewfinder showing `frame`, with no camera behind it: tests and the
     /// demo never open a real one.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     pub fn showing(frame: egui::ColorImage) -> Self {
         let frame = std::sync::Arc::new(frame);
         let shared = Shared::default();
@@ -562,7 +562,7 @@ impl Viewfinder {
     }
 
     /// A viewfinder whose camera could not open, for tests and the demo.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     pub fn failed(error: &str) -> Self {
         let shared = Shared::default();
         *locked(&shared.error) = Some(error.to_owned());
@@ -766,8 +766,10 @@ mod backend {
         pub fn open(id: &str, budget: (usize, usize), fps: u32) -> Result<Self, String> {
             let device = Device::open(id)
                 .map_err(|error| format!("the camera could not be opened: {error}"))?;
-            let chosen = super::choose_mode(&modes(&device, budget), budget, fps)
-                .ok_or_else(|| "the camera offers no picture format ZapFast reads".to_owned())?;
+            let chosen =
+                super::choose_mode(&modes(&device, budget), budget, fps).ok_or_else(|| {
+                    "the camera offers no picture format WhatsAppLinux reads".to_owned()
+                })?;
             let capture = device
                 .video_capture(PixFormat::new(
                     chosen.width,
@@ -782,8 +784,9 @@ mod backend {
                 width: granted.width(),
                 height: granted.height(),
                 fps: chosen.fps,
-                pixel: pixel(granted.pixel_format())
-                    .ok_or_else(|| "the camera chose a format ZapFast does not read".to_owned())?,
+                pixel: pixel(granted.pixel_format()).ok_or_else(|| {
+                    "the camera chose a format WhatsAppLinux does not read".to_owned()
+                })?,
             };
             let fps = match capture.set_frame_interval(Fract::new(1, fps.max(1))) {
                 Ok(interval) => rate(&interval),
@@ -924,7 +927,7 @@ mod backend {
         });
         match answered.recv_timeout(PERMISSION_WAIT) {
             Ok(true) => Ok(()),
-            Ok(false) => Err("macOS did not allow ZapFast to use the camera".to_owned()),
+            Ok(false) => Err("macOS did not allow WhatsAppLinux to use the camera".to_owned()),
             Err(_) => Err("macOS did not answer whether the camera may be used".to_owned()),
         }
     }
@@ -1373,3 +1376,4 @@ mod tests {
         assert_eq!(chosen, mode(1280, 720, 30));
     }
 }
+

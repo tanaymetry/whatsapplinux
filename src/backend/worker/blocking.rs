@@ -250,7 +250,6 @@ mod tests {
                 crate::paths::AppDirs::under(root.path()),
                 crate::settings::Settings::default(),
             );
-            crate::demo::populate(&mut app);
             let mut chat = crate::model::Chat::new(lid.into(), "Private fixture".into());
             chat.locked = true;
             app.chats = vec![chat];

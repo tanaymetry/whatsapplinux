@@ -41,7 +41,7 @@ pub fn avatar_button(app: &mut App, ui: &mut egui::Ui, size: f32) -> egui::Respo
             widgets::clickable_avatar(ui, &palette, &name, &me, size, picture.as_deref(), &label)
         })
         .inner;
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     super::focus::name_button(ui.ctx(), &label, response.id);
     let elsewhere = app.unread_chat_count_elsewhere();
     if elsewhere > 0 {
@@ -199,7 +199,7 @@ fn account_row(app: &App, ui: &mut egui::Ui, entry: &Entry) -> Option<RowClick> 
         Vec2::splat(BELL),
     );
     let bell = ui.interact(bell_rect, response.id.with("bell"), Sense::click());
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     super::focus::name_button(ui.ctx(), &bell_label(app, entry), bell.id);
     theme::reveal_focus(&bell);
     bell.widget_info(|| {
@@ -428,3 +428,4 @@ pub fn corner(app: &mut App, ctx: &egui::Context) {
             avatar_button(app, ui, 34.0);
         });
 }
+

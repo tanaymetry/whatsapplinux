@@ -8,8 +8,8 @@
 //! cargo test --lib history_write_bench -- --ignored --nocapture
 //! ```
 //!
-//! `ZAPFAST_BENCH_CHATS`, `ZAPFAST_BENCH_MESSAGES` and
-//! `ZAPFAST_BENCH_REMOVALS` change the size. All the data is synthetic:
+//! `WhatsAppLinux_BENCH_CHATS`, `WhatsAppLinux_BENCH_MESSAGES` and
+//! `WhatsAppLinux_BENCH_REMOVALS` change the size. All the data is synthetic:
 //! made-up ids, text and thumbnails.
 
 use super::*;
@@ -239,9 +239,9 @@ fn measure(work: impl FnOnce()) -> Measured {
 #[test]
 #[ignore = "a benchmark: run alone with --ignored --nocapture"]
 fn history_write_bench() {
-    let chats = setting("ZAPFAST_BENCH_CHATS", 2_000);
-    let messages = setting("ZAPFAST_BENCH_MESSAGES", 40_000);
-    let removals = setting("ZAPFAST_BENCH_REMOVALS", 5_000);
+    let chats = setting("WhatsAppLinux_BENCH_CHATS", 2_000);
+    let messages = setting("WhatsAppLinux_BENCH_MESSAGES", 40_000);
+    let removals = setting("WhatsAppLinux_BENCH_REMOVALS", 5_000);
     let chunks = synthetic_history(chats, messages, 40);
     let stored: usize = chunks
         .iter()

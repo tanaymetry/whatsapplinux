@@ -127,7 +127,7 @@ pub(crate) fn phone_link(response: Response) -> Response {
 
 /// The widget last registered for `stop`, such as an icon button without
 /// painted text, so a scripted demo can find it where it was drawn.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub(crate) fn control(ctx: &Context, stop: Stop) -> Option<Id> {
     ctx.data(|data| data.get_temp::<Order>(order_id()))?
         .controls
@@ -137,7 +137,7 @@ pub(crate) fn control(ctx: &Context, stop: Stop) -> Option<Id> {
 
 /// Remembers an icon button by its tooltip, so a scripted demo can find a
 /// button that paints no text where it was last drawn.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub(crate) fn name_button(ctx: &Context, tooltip: &str, id: Id) {
     if tooltip.is_empty() {
         return;
@@ -149,7 +149,7 @@ pub(crate) fn name_button(ctx: &Context, tooltip: &str, id: Id) {
 }
 
 /// The icon button last drawn with `tooltip`, if any.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub(crate) fn named_button(ctx: &Context, tooltip: &str) -> Option<Id> {
     ctx.data(|data| {
         data.get_temp::<std::collections::HashMap<String, Id>>(buttons_id())
@@ -157,7 +157,7 @@ pub(crate) fn named_button(ctx: &Context, tooltip: &str) -> Option<Id> {
     })
 }
 
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 fn buttons_id() -> Id {
     Id::unique("demo-icon-buttons")
 }
@@ -353,3 +353,4 @@ mod tests {
         assert_eq!(ctx.memory(|memory| memory.focused()), Some(controls[1].1));
     }
 }
+

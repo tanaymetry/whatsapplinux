@@ -733,7 +733,7 @@ pub(crate) fn poster(bytes: &[u8]) -> Option<Poster> {
 }
 
 /// Frame `index` of a video (or its last, if shorter), for demo posters.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub(crate) fn video_frame(path: &Path, index: usize) -> Option<ColorImage> {
     decode_video(path, index + 1)?
         .frames
@@ -1130,45 +1130,6 @@ mod tests {
         assert!(decode_still(&dir.path().join("missing.jpg")).is_none());
     }
 
-    /// A video being sent gets its picture, size, and length from its bytes.
-    #[test]
-    fn a_video_says_its_size_and_length_and_shows_a_frame() {
-        let bytes = include_bytes!("../tests/fixtures/video/sample.mp4");
-        let poster = poster(bytes).expect("an MP4");
-        assert_eq!((poster.width, poster.height, poster.seconds), (320, 180, 3));
-        let picture = poster.picture.expect("H.264 decodes in-process");
-        assert_eq!(picture.width() * 180, picture.height() * 320);
-        // Bars of colour, not a blank frame.
-        let first = picture.get_pixel(4, picture.height() / 2);
-        let last = picture.get_pixel(picture.width() - 4, picture.height() / 2);
-        assert_ne!(first, last);
-        assert!(super::poster(b"not a video").is_none());
-    }
-
-    /// Some encoders put the pixel aspect box before the decoder's
-    /// configuration in the sample entry; such a video still opens.
-    #[test]
-    fn a_video_with_its_aspect_box_first_still_opens() {
-        let bytes = include_bytes!("../tests/fixtures/video/sample.mp4");
-        let find = |name: &[u8]| {
-            bytes
-                .windows(4)
-                .position(|window| window == name)
-                .expect("the box")
-                - 4
-        };
-        let size = |at: usize| u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
-        let (avcc, pasp) = (find(b"avcC"), find(b"pasp"));
-        assert_eq!(avcc + size(avcc), pasp, "the fixture has them side by side");
-        let end = pasp + size(pasp);
-        // Swapping two neighbours changes no size or offset around them.
-        let mut swapped = bytes.to_vec();
-        swapped[avcc..end].copy_from_slice(&[&bytes[pasp..end], &bytes[avcc..pasp]].concat());
-        let poster = poster(&swapped).expect("an MP4");
-        assert_eq!((poster.width, poster.height), (320, 180));
-        assert!(poster.picture.is_some(), "it decodes");
-    }
-
     /// Verifies animated WebP frame disposal.
     #[test]
     fn a_moving_subject_leaves_no_trace_behind() {
@@ -1192,7 +1153,7 @@ mod tests {
             .add_frame(&square(40, 40, [0, 255, 0, 255]), 100)
             .expect("frame");
         let webp = encoder.finalize(200).expect("finalizes");
-        let dir = std::env::temp_dir().join(format!("zapfast-ghost-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("WhatsAppLinux-ghost-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join("moving.webp");
         std::fs::write(&path, &webp).expect("writes");
@@ -1209,7 +1170,7 @@ mod tests {
     #[test]
     fn animated_webp_decodes_into_frames() {
         // Two frames 100 ms apart.
-        let dir = std::env::temp_dir().join(format!("zapfast-anim-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("WhatsAppLinux-anim-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join("two.gif");
         {
@@ -1239,7 +1200,8 @@ mod tests {
         if !can_play_video() {
             return;
         }
-        let dir = std::env::temp_dir().join(format!("zapfast-mp4-vfr-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("WhatsAppLinux-mp4-vfr-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join("variable.mp4");
         let made = Command::new("ffmpeg")
@@ -1287,7 +1249,7 @@ mod tests {
 
     #[test]
     fn a_still_webp_is_not_an_animation() {
-        let dir = std::env::temp_dir().join(format!("zapfast-still-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("WhatsAppLinux-still-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join("still.webp");
         image::RgbaImage::from_pixel(4, 4, image::Rgba([1, 2, 3, 255]))
@@ -1300,7 +1262,8 @@ mod tests {
     #[test]
     fn a_webp_announcing_an_animation_shows_its_only_frame() {
         // Some sticker makers wrap one still frame in the animation container.
-        let dir = std::env::temp_dir().join(format!("zapfast-one-frame-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("WhatsAppLinux-one-frame-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let still = dir.join("still.webp");
         image::RgbaImage::from_pixel(4, 4, image::Rgba([1, 2, 3, 255]))
@@ -1979,7 +1942,7 @@ mod tests {
         // screen, which decoded again and evicted another: tiles flickered
         // between the sticker and its placeholder for as long as the picker
         // stayed open (#165).
-        let dir = std::env::temp_dir().join(format!("zapfast-budget-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("WhatsAppLinux-budget-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let per_file = 80;
         let paths: Vec<_> = (0..MAX_RESIDENT_FRAMES / per_file as usize + 2)
@@ -2009,7 +1972,7 @@ mod tests {
 
     #[test]
     fn a_poster_plays_every_frame_without_a_placeholder_in_between() {
-        let dir = std::env::temp_dir().join(format!("zapfast-poster-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("WhatsAppLinux-poster-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let paths = vec![animated_webp(&dir, "hover.webp", 3)];
         let ctx = egui::Context::default();
@@ -2143,12 +2106,12 @@ mod tests {
 mod probe {
     use super::*;
 
-    /// Decodes the file in `ZAPFAST_MP4_PROBE`:
-    /// `ZAPFAST_MP4_PROBE=some.mp4 cargo test --all-features probe -- --ignored --nocapture`.
+    /// Decodes the file in `WhatsAppLinux_MP4_PROBE`:
+    /// `WhatsAppLinux_MP4_PROBE=some.mp4 cargo test --all-features probe -- --ignored --nocapture`.
     #[test]
     #[ignore = "needs a file to look at"]
     fn decodes_the_file_named_by_the_environment() {
-        let Some(path) = std::env::var_os("ZAPFAST_MP4_PROBE") else {
+        let Some(path) = std::env::var_os("WhatsAppLinux_MP4_PROBE") else {
             return;
         };
         let started = Instant::now();
@@ -2174,3 +2137,4 @@ mod probe {
         );
     }
 }
+

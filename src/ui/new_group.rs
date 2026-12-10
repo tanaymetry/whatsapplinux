@@ -26,7 +26,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
 }
 
 /// The id of the rect a member row was drawn in, for tests.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub fn member_row_id(id: &str) -> egui::Id {
     egui::Id::unique(("new-group-member", id))
 }
@@ -267,7 +267,7 @@ fn member_row(app: &mut App, ui: &mut egui::Ui, id: &str, picked: bool) {
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), picked, &name)
     });
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     ui.ctx()
         .data_mut(|data| data.insert_temp(member_row_id(id), rect));
     let mut toggled = false;
@@ -529,3 +529,4 @@ fn naming_details(app: &mut App, ui: &mut egui::Ui, draft: &Draft) -> bool {
 pub fn name_field_id() -> egui::Id {
     egui::Id::unique("new-group-name")
 }
+

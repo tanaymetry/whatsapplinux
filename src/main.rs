@@ -2,13 +2,13 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use zapfast::{app, backend, paths, settings, single_instance};
+use whatsapplinux::{app, backend, paths, settings, single_instance};
 
 use clap::Parser;
 
 /// A fast, native WhatsApp client.
 #[derive(Debug, Parser)]
-#[command(name = "zapfast", version, about)]
+#[command(name = "WhatsAppLinux", version, about)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Control>,
@@ -16,109 +16,22 @@ struct Cli {
     #[arg(short, long)]
     verbose: bool,
     /// Start in the tray without opening a window, when the tray is available
-    /// and ZapFast keeps running in the background. For login autostart.
+    /// and WhatsAppLinux keeps running in the background. For login autostart.
     #[arg(long)]
     start_hidden: bool,
 
-    /// Start with offline sample chats.
-    #[cfg(feature = "demo")]
-    #[arg(long)]
-    demo: bool,
-
-    /// Prepare an offline, scripted tour. Press Space to play or replay it.
-    #[cfg(feature = "demo")]
-    #[arg(long, conflicts_with = "demo_page")]
-    demo_tour: bool,
-
-    /// Start the tour automatically after this many milliseconds.
-    #[cfg(feature = "demo")]
-    #[arg(long, requires = "demo_tour", value_name = "MS")]
-    demo_tour_delay: Option<u64>,
-
-    /// Save pointer and shortcut timing for video captions (demo tour only).
-    #[cfg(feature = "demo")]
-    #[arg(long, requires = "demo_tour", value_name = "PATH")]
-    demo_tour_events: Option<std::path::PathBuf>,
-
-    /// Which tour to play: `launch` (41 seconds), `whats-new` (what 0.16
-    /// added, 86 seconds), `calls` (39 seconds; `ZAPFAST_DEMO_CALL_FEEDS`
-    /// puts video clips in its call tiles) or `whats-new-21` (what 0.21
-    /// added, 49 seconds). `ZAPFAST_DEMO_FONT=inter` draws any tour in the
-    /// bundled Inter.
-    #[cfg(feature = "demo")]
-    #[arg(
-        long,
-        requires = "demo_tour",
-        value_name = "NAME",
-        default_value = "launch",
-        value_parser = clap::builder::PossibleValuesParser::new(zapfast::demo::tour::Script::NAMES),
-    )]
-    demo_tour_script: String,
-
-    /// Play the tour at once on a virtual clock, save every frame as a PNG in
-    /// this directory, and quit when it ends.
-    #[cfg(feature = "demo")]
-    #[arg(
-        long,
-        requires = "demo_tour",
-        conflicts_with = "demo_tour_delay",
-        value_name = "DIR"
-    )]
-    demo_tour_frames: Option<std::path::PathBuf>,
-
-    /// Frames per second for `--demo-tour-frames` (default 30).
-    #[cfg(feature = "demo")]
-    #[arg(long, requires = "demo_tour_frames", value_name = "FPS", value_parser = clap::value_parser!(u32).range(1..=120))]
-    demo_fps: Option<u32>,
-
-    /// Preview macOS content layout on another platform (demo only).
-    #[cfg(feature = "demo")]
-    #[arg(long, requires = "demo")]
-    demo_macos: bool,
-
-    /// Draw ZapFast's own title bar and window buttons, as Settings >
-    /// Appearance > Custom title bar does, on Windows and Linux (demo only).
-    #[cfg(feature = "demo")]
-    #[arg(long, conflicts_with = "demo_macos")]
-    demo_titlebar: bool,
-
-    /// Demo view: `chat`, `phone-menu`, `empty`, `settings`, `login`,
-    /// `pair`, `shortcuts`, `about`, `info`, `mention`, `voice-presence`, `light`, or a comma-separated
-    /// mix such as `chat,light`.
-    #[cfg(feature = "demo")]
-    #[arg(long)]
-    demo_page: Option<String>,
-
-    /// Save the demo window as a PNG and exit. Implies `--demo`.
-    #[cfg(feature = "demo")]
-    #[arg(long, value_name = "PATH")]
-    demo_shot: Option<std::path::PathBuf>,
-    /// Screenshot window size as WxH logical points.
-    #[arg(long, value_name = "WxH")]
-    demo_size: Option<String>,
 
     /// A number, a `wa.me` link, or a `whatsapp://` URI naming the chat to
     /// open. Brings the running copy's window forward on that chat.
     #[arg(value_name = "TARGET")]
     target: Option<String>,
-
-    /// Delay before taking the screenshot, in milliseconds.
-    #[cfg(feature = "demo")]
-    #[arg(long, value_name = "MS", default_value_t = 1500)]
-    demo_shot_delay: u64,
-
-    /// Hold a synthetic pointer at `X,Y` (logical points) to capture hover
-    /// states in demo screenshots without moving the real cursor.
-    #[cfg(feature = "demo")]
-    #[arg(long, value_name = "X,Y")]
-    demo_hover: Option<String>,
 }
 
 #[derive(Debug, clap::Subcommand)]
 enum Control {
-    /// Reload palettes in an already-running ZapFast without showing its window.
+    /// Reload palettes in an already-running WhatsAppLinux without showing its window.
     ReloadThemes,
-    /// Quit an already-running ZapFast, which closing its window leaves in the tray.
+    /// Quit an already-running WhatsAppLinux, which closing its window leaves in the tray.
     Quit,
 }
 
@@ -141,20 +54,20 @@ fn control(command: &Control, sent: single_instance::Sent) -> (i32, Option<Strin
         (_, Sent::Taken) | (Control::Quit, Sent::NotRunning) => (0, None),
         (Control::ReloadThemes, Sent::NotRunning) => (
             1,
-            Some("ZapFast is not running, so there are no themes to reload.".to_owned()),
+            Some("WhatsAppLinux is not running, so there are no themes to reload.".to_owned()),
         ),
         (Control::ReloadThemes, Sent::Older) => (
             1,
-            Some("The running ZapFast is too old to reload themes from the command line.".to_owned()),
+            Some("The running WhatsAppLinux is too old to reload themes from the command line.".to_owned()),
         ),
         (Control::Quit, Sent::Older) => (
             1,
             Some(
-                "The running ZapFast is too old to quit from the command line; use Quit in its tray menu."
+                "The running WhatsAppLinux is too old to quit from the command line; use Quit in its tray menu."
                     .to_owned(),
             ),
         ),
-        (_, Sent::Failed(error)) => (1, Some(format!("Could not reach the running ZapFast: {error}"))),
+        (_, Sent::Failed(error)) => (1, Some(format!("Could not reach the running WhatsAppLinux: {error}"))),
     }
 }
 
@@ -170,21 +83,12 @@ fn control(command: &Control, sent: single_instance::Sent) -> (i32, Option<Strin
 /// hiding real clipboard failures (`arboard=error`) or any other warning.
 fn default_log_filter(verbose: bool) -> &'static str {
     if verbose {
-        "info,zapfast=debug,whatsapp_rust=debug,wacore=debug"
+        "info,WhatsAppLinux=debug,whatsapp_rust=debug,wacore=debug"
     } else {
         // env_logger treats '/' as a message-regex separator, so it cannot
         // select the literal target Client/AppState here. Enable Client INFO;
         // the protocol redactor reduces every such line to a fixed category.
-        "warn,zapfast=info,fastframe_fonts=info,Client=info,arboard=error"
-    }
-}
-
-/// Deletes a directory tree when dropped.
-struct RemoveOnDrop(std::path::PathBuf);
-
-impl Drop for RemoveOnDrop {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
+        "warn,WhatsAppLinux=info,fastframe_fonts=info,Client=info,arboard=error"
     }
 }
 
@@ -204,11 +108,11 @@ fn run() -> eframe::Result<()> {
     // First, before parsing the command line or touching any state: run the
     // update helper when asked (`--apply-update <job>`, then exit), and take
     // `--update-receipt` and `--update-error` off the command line.
-    let launch = fastframe_update::intercept(&zapfast::updates::CONFIG);
+    let launch = fastframe_update::intercept(&whatsapplinux::updates::CONFIG);
     let cli = Cli::parse_from(&launch.arguments);
     let discovered = paths::AppDirs::discover();
     // A control command only talks to the running copy: whatever the answer,
-    // it never starts ZapFast and never stops a process itself.
+    // it never starts WhatsAppLinux and never stops a process itself.
     if let Some(command) = &cli.command {
         let (code, message) = control(
             command,
@@ -225,29 +129,23 @@ fn run() -> eframe::Result<()> {
     // A number, a `wa.me` link, or the `whatsapp://` URI the desktop entry
     // passes. Read before the single-instance guard, because it changes the
     // verb: a running copy is asked to open the chat instead of to show.
-    let target = cli.target.as_deref().and_then(zapfast::target::parse);
+    let target = cli.target.as_deref().and_then(whatsapplinux::target::parse);
     // A group invite link names a group, not a number: it opens the invite
     // dialog instead of a chat.
     let invite = cli
         .target
         .as_deref()
-        .and_then(zapfast::safety::group_invite_code);
+        .and_then(whatsapplinux::safety::group_invite_code);
     if let Some(argument) = cli.target.as_deref()
         && target.is_none()
         && invite.is_none()
     {
-        eprintln!("ZapFast cannot read a phone number or group invite link from {argument}");
+        eprintln!("WhatsAppLinux cannot read a phone number or group invite link from {argument}");
         std::process::exit(2);
     }
     let waker = backend::Waker::default();
-    #[cfg(feature = "demo")]
-    let demo = cli.demo || cli.demo_shot.is_some() || cli.demo_tour;
-    #[cfg(not(feature = "demo"))]
-    let demo = false;
-    // Keep one linked instance. Demo runs do not participate.
-    let instance = if demo {
-        None
-    } else {
+    // Keep one linked instance.
+    let instance = {
         // A hidden start must not surface a copy that is already running.
         let verb = match (&target, &invite) {
             (Some(request), _) => request.verb(),
@@ -260,12 +158,12 @@ fn run() -> eframe::Result<()> {
             single_instance::Outcome::Surfaced
                 if cli.start_hidden && target.is_none() && invite.is_none() =>
             {
-                eprintln!("ZapFast is already running");
+                eprintln!("WhatsAppLinux is already running");
                 return Ok(());
             }
             single_instance::Outcome::Surfaced => {
                 eprintln!(
-                    "ZapFast or FastsApp is already running; asked it to {}",
+                    "WhatsAppLinux or FastsApp is already running; asked it to {}",
                     if target.is_some() {
                         "open the chat"
                     } else if invite.is_some() {
@@ -278,92 +176,63 @@ fn run() -> eframe::Result<()> {
             }
             single_instance::Outcome::Outdated => {
                 eprintln!(
-                    "ZapFast is already running, but that copy is too old to open the link; \
+                    "WhatsAppLinux is already running, but that copy is too old to open the link; \
                      asked it to show its window instead. Quit it and try again to open the link."
                 );
                 return Ok(());
             }
             single_instance::Outcome::Unanswered => {
-                eprintln!("ZapFast is already running but did not answer");
+                eprintln!("WhatsAppLinux is already running but did not answer");
                 return Ok(());
             }
         }
     };
     let default_filter = default_log_filter(cli.verbose);
-    // A demo must not create empty ZapFast directories that would prevent a
-    // later real launch from adopting the existing FastsApp session.
-    let demo_root = demo.then(|| {
-        std::env::temp_dir().join(format!(
-            "zapfast-demo-{}-{}",
-            std::process::id(),
-            jiff::Timestamp::now().as_millisecond(),
-        ))
-    });
-    let dirs = match &demo_root {
-        Some(root) => paths::AppDirs::under(root),
-        None => discovered,
-    };
-    // A demo's folders are throwaway; remove them when the run returns.
-    let _demo_root = demo_root.map(RemoveOnDrop);
-    if !demo {
-        dirs.adopt_previous_names()
-            .map_err(|error| eframe::Error::AppCreation(error.into()))?;
-    }
+    let dirs = discovered;
+    dirs.adopt_previous_names()
+        .map_err(|error| eframe::Error::AppCreation(error.into()))?;
     // Do not open logs, settings, or either database unless their parent
     // directories have been created and secured successfully.
     dirs.ensure()
         .map_err(|error| eframe::Error::AppCreation(error.into()))?;
-    let logging = fastframe_log::Logging::new("zapfast", env!("CARGO_PKG_VERSION"))
+    let logging = fastframe_log::Logging::new("WhatsAppLinux", env!("CARGO_PKG_VERSION"))
         .filter(default_filter)
         .panic_log(dirs.panic_log())
         .redact(redact_protocol);
-    // Write desktop-session logs to disk. Demo runs use stderr so they do not
-    // replace a live session's log.
-    let logging = if demo {
-        logging
-    } else {
-        logging.file(dirs.log_file())
-    };
+    // Write desktop-session logs to disk.
+    let logging = logging.file(dirs.log_file());
     logging
         .init()
         .map_err(|error| eframe::Error::AppCreation(error.into()))?;
     // Moving a single-account setup into its account folder needs the
     // keyring; when it cannot finish, the log says why.
-    if !demo && let Err(error) = dirs.adopt_single_account() {
+    if let Err(error) = dirs.adopt_single_account() {
         log::error!("could not move the linked account into its folder: {error}");
         return Err(eframe::Error::AppCreation(error.into()));
     }
-    // The name and icon volume mixers show for every sound ZapFast plays or records; set before
+    // The name and icon volume mixers show for every sound WhatsAppLinux plays or records; set before
     // anything opens or lists a device.
     let _ = fastframe_audio::set_app_info(fastframe_audio::AppInfo {
-        name: "ZapFast".into(),
-        icon: Some("zapfast".into()),
+        name: "WhatsAppLinux".into(),
+        icon: Some("WhatsAppLinux".into()),
     });
     let settings = settings::Settings::load(&dirs.settings_file());
-    zapfast::util::prepare_phone_formats();
+    whatsapplinux::util::prepare_phone_formats();
     // The drawn title bar (Windows and Linux): GNOME's button layout and
     // icons, read once, and the choice every window is made with.
     fastframe_titlebar::init();
-    #[cfg(feature = "demo")]
-    let custom_titlebar = settings.custom_titlebar || cli.demo_titlebar;
-    #[cfg(not(feature = "demo"))]
     let custom_titlebar = settings.custom_titlebar;
     fastframe_titlebar::set_enabled(custom_titlebar);
     // A Cargo build has no application bundle to supply its Dock icon.
     #[cfg(target_os = "macos")]
-    if let Err(error) = fastframe_dock::set_icon(include_bytes!("../packaging/macos/icon-1024.png"))
+    if let Err(error) = fastframe_dock::set_icon(include_bytes!("../assets/icon-1024.png"))
     {
         log::warn!("could not set the Dock icon: {error}");
     }
-    let demo_persistence = demo.then(|| dirs.state.join("window.ron"));
 
     #[allow(unused_mut)]
-    let mut app = if demo {
-        app::App::headless(dirs, settings).0
-    } else {
-        app::App::new(&waker, dirs, settings, app::AppOptions { tray: true })
-            .map_err(|error| eframe::Error::AppCreation(error.into()))?
-    };
+    let mut app = app::App::new(&waker, dirs, settings, app::AppOptions { tray: true })
+        .map_err(|error| eframe::Error::AppCreation(error.into()))?;
     if cli.verbose {
         app.update_arguments.push("--verbose".into());
     }
@@ -379,45 +248,25 @@ fn run() -> eframe::Result<()> {
     // The first launch owns the slot, so no verb reached a running copy and
     // the chat is opened here. The app drains its queue after the frame.
     if let Some(request) = &target {
-        app.actions.push(zapfast::model::Action::StartChat {
+        app.actions.push(whatsapplinux::model::Action::StartChat {
             name: request.display_name(),
             id: request.chat.clone(),
             dismiss_dialog: true,
         });
         if let Some(text) = &request.text {
-            app.actions.push(zapfast::model::Action::PrefillComposer {
-                chat: request.chat.clone(),
-                text: text.clone(),
-            });
+            app.actions
+                .push(whatsapplinux::model::Action::PrefillComposer {
+                    chat: request.chat.clone(),
+                    text: text.clone(),
+                });
         }
     }
     if let Some(code) = &invite {
-        app.actions.push(zapfast::model::Action::OpenUrl(format!(
-            "https://chat.whatsapp.com/{code}"
-        )));
+        app.actions
+            .push(whatsapplinux::model::Action::OpenUrl(format!(
+                "https://chat.whatsapp.com/{code}"
+            )));
     }
-    #[cfg(feature = "demo")]
-    if demo {
-        zapfast::demo::populate(&mut app);
-        zapfast::demo::apply_flags(&mut app, cli.demo_page.as_deref());
-        if cli.demo_tour {
-            tour_script(&cli.demo_tour_script).prepare(&mut app);
-        }
-    }
-    #[cfg(feature = "demo")]
-    let shot = cli.demo_shot.clone().map(|path| Shot {
-        path,
-        due: std::time::Instant::now() + std::time::Duration::from_millis(cli.demo_shot_delay),
-        asked: false,
-        image: Default::default(),
-    });
-    #[cfg(feature = "demo")]
-    let demo_hover = cli.demo_hover.as_deref().and_then(|value| {
-        let (x, y) = value.split_once(',')?;
-        Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?))
-    });
-    #[cfg(feature = "demo")]
-    let demo_popup = cli.demo_page.as_deref().and_then(zapfast::demo::page_popup);
     let mut update_receipt = launch.receipt;
     // The link, archive, and tray outlive windows. The shell recreates a
     // window when the tray, a notification, or another launch requests one;
@@ -427,7 +276,6 @@ fn run() -> eframe::Result<()> {
     let start_hidden = start_hidden(
         cli.start_hidden,
         target.is_some() || invite.is_some(),
-        demo,
         update_receipt.is_some(),
     );
     fastframe_shell::Shell::new(app, &waker)
@@ -437,37 +285,17 @@ fn run() -> eframe::Result<()> {
             // The latest geometry lives in the app waiting in the shell, so
             // a reopened window (tray, notification, Wayland reopen) uses
             // what the last one remembered, not what the process started
-            // with. Demo runs keep their fixed screenshot size.
+            // with.
             // Decided as each window is made: it cannot become transparent
             // later.
             let transparent = lease.peek(|app: &app::App| {
-                zapfast::backdrop::transparent_window(
+                whatsapplinux::backdrop::transparent_window(
                     app.palette.vibrant(),
                     app.palette.window.a() < 255,
                 )
             });
-            zapfast::backdrop::set_window_transparent(transparent);
-            let geometry = if demo_persistence.is_some() {
-                fastframe_shell::window::Geometry::default()
-            } else {
-                lease.peek(|app: &app::App| app.settings.window_geometry())
-            };
-            #[cfg(feature = "demo")]
-            let shot = shot.clone();
-            #[cfg(feature = "demo")]
-            let tour = cli.demo_tour.then(|| {
-                zapfast::demo::tour::Tour::scripted(
-                    tour_script(&cli.demo_tour_script),
-                    cli.demo_tour_delay.map(std::time::Duration::from_millis),
-                    cli.demo_tour_events.clone(),
-                    cli.demo_tour_frames
-                        .clone()
-                        .map(|dir| zapfast::demo::tour::Capture {
-                            dir,
-                            fps: cli.demo_fps.unwrap_or(30),
-                        }),
-                )
-            });
+            whatsapplinux::backdrop::set_window_transparent(transparent);
+            let geometry = lease.peek(|app: &app::App| app.settings.window_geometry());
             // A window made for a clicked notification activates itself with
             // the token the click brought, which ends GNOME's busy cursor
             // (#1072). Taken everywhere, so a token never waits for a later
@@ -475,13 +303,13 @@ fn run() -> eframe::Result<()> {
             let activation = lease.peek(app::App::take_window_activation);
             #[cfg(target_os = "linux")]
             if let Some(token) = activation {
-                zapfast::notify::hand_to_next_window(token);
+                whatsapplinux::notify::hand_to_next_window(token);
             }
             #[cfg(not(target_os = "linux"))]
             drop(activation);
             eframe::run_native(
-                "ZapFast",
-                native_options(demo_persistence.clone(), geometry, transparent),
+                "WhatsAppLinux",
+                native_options(geometry, transparent),
                 Box::new(move |cc| {
                     let mut app = lease.take(&cc.egui_ctx);
                     app.attach(&cc.egui_ctx);
@@ -494,13 +322,9 @@ fn run() -> eframe::Result<()> {
                     // Registered here rather than in `attach`, which headless
                     // tests call too: they must never start a browser.
                     #[cfg(all(unix, not(target_os = "macos")))]
-                    let links = zapfast::opener::Links::default();
+                    let links = whatsapplinux::opener::Links::default();
                     #[cfg(all(unix, not(target_os = "macos")))]
                     cc.egui_ctx.add_plugin(links.plugin());
-                    #[cfg(feature = "demo")]
-                    if cli.demo_macos {
-                        zapfast::theme::preview_macos(&cc.egui_ctx);
-                    }
                     Ok(Box::new(Shell {
                         app,
                         window_recovery_checked: false,
@@ -511,14 +335,6 @@ fn run() -> eframe::Result<()> {
                         update_receipt: receipt,
                         #[cfg(target_os = "windows")]
                         taskbar: Default::default(),
-                        #[cfg(feature = "demo")]
-                        shot,
-                        #[cfg(feature = "demo")]
-                        hover: demo_hover,
-                        #[cfg(feature = "demo")]
-                        open_popup: demo_popup,
-                        #[cfg(feature = "demo")]
-                        tour,
                     }))
                 }),
             )
@@ -541,7 +357,7 @@ fn is_graphics_failure(error: &eframe::Error) -> bool {
 // Only the two functions below read the interface's catalogs, and only
 // where they are compiled: elsewhere the import would be unused.
 #[cfg(any(windows, test))]
-use zapfast::i18n;
+use whatsapplinux::i18n;
 
 /// The language the startup dialog speaks: the interface language saved in
 /// the settings, else the system's.
@@ -550,7 +366,7 @@ fn startup_failure_locale(settings_file: &std::path::Path) -> i18n::Locale {
     i18n::resolve(settings::Settings::load(settings_file).interface_language)
 }
 
-/// The text of the dialog shown when ZapFast cannot start, kept apart from
+/// The text of the dialog shown when WhatsAppLinux cannot start, kept apart from
 /// the dialog so it is tested on every platform. It is said in `locale`.
 #[cfg(any(windows, test))]
 fn startup_failure_text(
@@ -562,15 +378,15 @@ fn startup_failure_text(
     let summary = if graphics {
         i18n::gettext(
             locale,
-            "ZapFast could not start because the graphics driver does not offer OpenGL 2.1 or newer, which ZapFast needs to draw its window.\n\nInstall the current driver from the maker of the graphics chip (Intel, AMD or NVIDIA). The Microsoft Basic Display Adapter, some virtual machines and some remote desktop sessions offer no usable OpenGL.",
+            "WhatsAppLinux could not start because the graphics driver does not offer OpenGL 2.1 or newer, which WhatsAppLinux needs to draw its window.\n\nInstall the current driver from the maker of the graphics chip (Intel, AMD or NVIDIA). The Microsoft Basic Display Adapter, some virtual machines and some remote desktop sessions offer no usable OpenGL.",
         )
         .into_owned()
     } else {
-        i18n::gettext(locale, "ZapFast could not start.").into_owned()
+        i18n::gettext(locale, "WhatsAppLinux could not start.").into_owned()
     };
     // Filled in one pass: the error's own words and the log's path go in as
     // they are, even when they read like a placeholder of the text.
-    zapfast::a11y::fill(
+    whatsapplinux::a11y::fill(
         &i18n::gettext(
             locale,
             "{summary}\n\nDetails: {details}\n\nThe log may say more: {log}",
@@ -600,7 +416,7 @@ fn startup_failure_dialog(error: &eframe::Error) {
         &dirs.log_file(),
     );
     let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
-    let (text, caption) = (wide(&text), wide("ZapFast"));
+    let (text, caption) = (wide(&text), wide("WhatsAppLinux"));
     // SAFETY: both strings are NUL-terminated and outlive the call.
     unsafe {
         MessageBoxW(
@@ -618,7 +434,7 @@ fn redact_protocol(
     record: &log::Record<'_>,
     message: &str,
 ) -> Option<std::borrow::Cow<'static, str>> {
-    use zapfast::diagnostics::{is_protocol_target, protocol_summary};
+    use whatsapplinux::diagnostics::{is_protocol_target, protocol_summary};
     (is_protocol_target(record.target())
         || is_protocol_target(record.module_path().unwrap_or_default()))
     .then(|| protocol_summary(message))
@@ -627,49 +443,23 @@ fn redact_protocol(
 /// Whether the first window starts in the tray.
 ///
 /// A link overrides a hidden start: the chat it named would otherwise open
-/// behind a tray nobody is looking at. A demo and an update receipt have
-/// their own reasons to keep it hidden.
-fn start_hidden(requested: bool, has_target: bool, demo: bool, receipt: bool) -> bool {
-    requested && !has_target && !demo && !receipt
+/// behind a tray nobody is looking at. An update receipt has its own reason
+fn start_hidden(requested: bool, has_target: bool, receipt: bool) -> bool {
+    requested && !has_target && !receipt
 }
 
-/// Parses `--demo-size WxH`.
-fn demo_size_arg() -> Option<[f32; 2]> {
-    let value = std::env::args()
-        .skip_while(|arg| arg != "--demo-size")
-        .nth(1)?;
-    let (w, h) = value.split_once('x')?;
-    Some([w.parse::<f32>().ok()?, h.parse::<f32>().ok()?])
-}
-
-/// The tour `--demo-tour-script` names; clap has already checked the name.
-#[cfg(feature = "demo")]
-fn tour_script(name: &str) -> zapfast::demo::tour::Script {
-    zapfast::demo::tour::Script::from_name(name).unwrap_or_default()
-}
-
+/// Builds the eframe native options for a normal launch.
 fn native_options(
-    demo_persistence: Option<std::path::PathBuf>,
     geometry: fastframe_shell::window::Geometry,
     transparent: bool,
 ) -> eframe::NativeOptions {
-    let default_size = demo_size_arg().unwrap_or([1180.0, 780.0]);
-    let demo = demo_persistence.is_some();
     let viewport = egui::ViewportBuilder::default()
-        .with_title(if demo { "ZapFast Demo" } else { "ZapFast" })
-        .with_app_id(if demo {
-            "zapfast-demo".to_owned()
-        } else {
-            fastframe_desktop::desktop_entry("zapfast")
-        });
+        .with_title("WhatsAppLinux")
+        .with_app_id(fastframe_desktop::desktop_entry("WhatsAppLinux"));
     // The remembered size and position, from the settings, over the default
-    // size. Demo runs keep their fixed screenshot size.
-    let viewport = viewport.with_inner_size(default_size);
-    let viewport = if demo {
-        viewport
-    } else {
-        geometry.apply(viewport)
-    };
+    // size.
+    let viewport = viewport.with_inner_size([1180.0, 780.0]);
+    let viewport = geometry.apply(viewport);
     let viewport = viewport
         // Keep the floor small enough that Windows can still snap the window
         // into narrow Aero Snap and LG Screen Split zones (a 2560 px ultrawide
@@ -683,12 +473,11 @@ fn native_options(
         .with_transparent(transparent)
         .with_titlebar_shown(false)
         .with_title_shown(false)
-        // Windows and Linux: no frame when ZapFast draws its own title bar.
+        // Windows and Linux: no frame when WhatsAppLinux draws its own title bar.
         // Fixed for the window's life; a new choice replaces the window.
         .with_decorations(!fastframe_titlebar::enabled());
     eframe::NativeOptions {
         viewport,
-        persistence_path: demo_persistence,
         // The settings remember the window (fastframe_shell::window::Geometry),
         // in logical pixels. eframe's own copy is in points at the zoom of the
         // time, and opened smaller at every launch with the interface zoomed,
@@ -705,7 +494,7 @@ struct Shell {
     window_recovery_checked: bool,
     /// Opens this window's links with an activation token.
     #[cfg(all(unix, not(target_os = "macos")))]
-    links: zapfast::opener::Links,
+    links: whatsapplinux::opener::Links,
     /// Logs an update that froze the window for a moment.
     stalls: fastframe_shell::StallWatch,
     /// Whether this window was made transparent, for the Messages theme.
@@ -714,93 +503,20 @@ struct Shell {
     app: fastframe_shell::Held<app::App>,
     /// This window's unread overlay on its taskbar button.
     #[cfg(target_os = "windows")]
-    taskbar: zapfast::notify::Taskbar,
-    #[cfg(feature = "demo")]
-    shot: Option<Shot>,
-    #[cfg(feature = "demo")]
-    tour: Option<zapfast::demo::tour::Tour>,
-    #[cfg(feature = "demo")]
-    hover: Option<egui::Pos2>,
-    #[cfg(feature = "demo")]
-    open_popup: Option<egui::Id>,
-}
-
-/// Pending screenshot request.
-#[cfg(feature = "demo")]
-#[derive(Clone)]
-struct Shot {
-    path: std::path::PathBuf,
-    due: std::time::Instant,
-    asked: bool,
-    /// The picture, once the window has drawn it.
-    image: std::sync::Arc<std::sync::Mutex<Option<std::sync::Arc<egui::ColorImage>>>>,
-}
-
-#[cfg(feature = "demo")]
-impl Shell {
-    fn drive_shot(&mut self, ctx: &egui::Context) {
-        let Some(shot) = self.shot.as_mut() else {
-            return;
-        };
-        ctx.request_repaint();
-        if !shot.asked && std::time::Instant::now() >= shot.due {
-            let taken = std::sync::Arc::clone(&shot.image);
-            ctx.request_screenshot(move |image| {
-                *taken.lock().unwrap_or_else(|p| p.into_inner()) = Some(image);
-            });
-            shot.asked = true;
-        }
-        let image = shot.image.lock().unwrap_or_else(|p| p.into_inner()).take();
-        let Some(image) = image else {
-            return;
-        };
-        let [width, height] = image.resolution().map(|side| side as u32);
-        let pixels: Vec<u8> = image
-            .pixels()
-            .iter()
-            .flat_map(|pixel| pixel.to_srgba_unmultiplied())
-            .collect();
-        match image::RgbaImage::from_raw(width, height, pixels) {
-            Some(buffer) => match buffer.save(&shot.path) {
-                Ok(()) => log::info!("wrote {}x{} to {}", width, height, shot.path.display()),
-                Err(error) => log::error!("could not write {}: {error}", shot.path.display()),
-            },
-            None => log::error!("the frame buffer did not match {width}x{height}"),
-        }
-        self.shot = None;
-        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-    }
+    taskbar: whatsapplinux::notify::Taskbar,
 }
 
 impl eframe::App for Shell {
     /// What shows where the interface paints nothing: the window colour, or
     /// nothing while the window has a material, so it shows.
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        if zapfast::backdrop::active() {
+        if whatsapplinux::backdrop::active() {
             [0.0; 4]
         } else {
-            zapfast::backdrop::clear_color(self.app.palette.window).to_normalized_gamma_f32()
+            whatsapplinux::backdrop::clear_color(self.app.palette.window).to_normalized_gamma_f32()
         }
     }
 
-    #[cfg(feature = "demo")]
-    fn raw_input_hook(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {
-        if let Some(tour) = &mut self.tour {
-            tour.input(&mut self.app, ctx, input);
-        }
-        // Moves the pointer only while it is elsewhere: each move restarts
-        // egui's tooltip delay, so a fake pointer that kept moving in place
-        // would never show one.
-        if let Some(pos) = self.hover
-            && ctx.input(|input| input.pointer.latest_pos()) != Some(pos)
-        {
-            input.events.push(egui::Event::PointerMoved(pos));
-        }
-    }
-
-    /// Does not persist egui interaction state across windows. The zoom and
-    /// the window's geometry live in the settings: egui's memory would bring
-    /// back a zoom that scales the remembered geometry a second time.
     fn persist_egui_memory(&self) -> bool {
         false
     }
@@ -829,10 +545,6 @@ impl Shell {
             fastframe_shell::window::recover_offscreen(ctx, frame);
         }
         let app = &mut *self.app;
-        #[cfg(feature = "demo")]
-        if let Some(tour) = self.tour.as_mut() {
-            tour.drive(app, ctx);
-        }
         app.background_frame(ctx);
         app.window_logic(ctx);
         #[cfg(all(unix, not(target_os = "macos")))]
@@ -842,7 +554,7 @@ impl Shell {
             && let Some(at) = self.taskbar.show(
                 window,
                 count,
-                &zapfast::notify::badge_description(count, app.locale),
+                &whatsapplinux::notify::badge_description(count, app.locale),
             )
         {
             ctx.request_repaint_after(at.saturating_duration_since(std::time::Instant::now()));
@@ -850,36 +562,22 @@ impl Shell {
         // The chat header is 60 points and zooms; the linking screen keeps
         // AppKit's own 28-point strip.
         // Over the rail alone the lights have a 32-point strip of their own.
-        let title_bar = if zapfast::ui::macos_title_strip(app, ctx) {
-            zapfast::ui::title_strip_height(ctx)
+        let title_bar = if whatsapplinux::ui::macos_title_strip(app, ctx) {
+            whatsapplinux::ui::title_strip_height(ctx)
         } else if app.is_linked() && !app.app_lock.is_locked() {
-            zapfast::ui::appkit_bar_height(zapfast::theme::TOP_BAR_HEIGHT, ctx.zoom_factor())
+            whatsapplinux::ui::appkit_bar_height(
+                whatsapplinux::theme::TOP_BAR_HEIGHT,
+                ctx.zoom_factor(),
+            )
         } else {
             28.0 / ctx.zoom_factor()
         };
         fastframe_titlebar::align_traffic_lights(frame, ctx, title_bar);
-        zapfast::backdrop::apply(frame, &app.palette, self.transparent);
-        #[cfg(feature = "demo")]
-        {
-            // Keep requesting the configured screenshot size until it is applied.
-            if self.shot.is_some()
-                && let Some([w, h]) = demo_size_arg()
-            {
-                let now = ctx.input(|input| input.raw.screen_rect.map(|rect| rect.size()));
-                if now.is_none_or(|now| (now.x - w).abs() > 1.0 || (now.y - h).abs() > 1.0) {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(w, h)));
-                }
-            }
-            self.drive_shot(ctx);
-        }
+        whatsapplinux::backdrop::apply(frame, &app.palette, self.transparent);
     }
 
     fn window_ui(&mut self, ui: &mut egui::Ui) {
         let app = &mut *self.app;
-        #[cfg(feature = "demo")]
-        if let Some(popup) = self.open_popup.take() {
-            egui::Popup::open_id(ui.ctx(), popup);
-        }
         app.frame_ui(ui);
         #[cfg(target_os = "macos")]
         app.match_window_transparency(ui.ctx(), self.transparent);
@@ -903,13 +601,6 @@ impl Shell {
                 let _ = startup.send(());
             }
         }
-        #[cfg(feature = "demo")]
-        match self.tour.as_mut() {
-            Some(tour) => tour.observe(app, ui.ctx()),
-            // A demo without a tour still answers the interface's commands
-            // itself, since there is no backend to answer them.
-            None => zapfast::demo::tour::respond(app),
-        }
     }
 }
 
@@ -924,7 +615,7 @@ fn app_icon() -> egui::IconData {
     {
         const SIZE: usize = 128;
         egui::IconData {
-            rgba: zapfast::util::app_icon_rgba(SIZE),
+            rgba: whatsapplinux::util::app_icon_rgba(SIZE),
             width: SIZE as u32,
             height: SIZE as u32,
         }
@@ -944,8 +635,8 @@ mod target_cli_tests {
             "https://wa.me/20123456789",
             "+20123456789",
         ] {
-            let cli = Cli::try_parse_from(["zapfast", argument]).unwrap();
-            let request = zapfast::target::parse(cli.target.as_deref().unwrap()).unwrap();
+            let cli = Cli::try_parse_from(["WhatsAppLinux", argument]).unwrap();
+            let request = whatsapplinux::target::parse(cli.target.as_deref().unwrap()).unwrap();
             assert_eq!(request.chat, "20123456789@s.whatsapp.net", "{argument}");
             assert_eq!(request.text, None, "{argument}");
         }
@@ -959,11 +650,11 @@ mod target_cli_tests {
             "whatsapp://chat/?code=KqTP1zA4tFJLolS2usUzpA",
             "whatsapp://chat?code=KqTP1zA4tFJLolS2usUzpA",
         ] {
-            let cli = Cli::try_parse_from(["zapfast", argument]).unwrap();
+            let cli = Cli::try_parse_from(["WhatsAppLinux", argument]).unwrap();
             assert_eq!(
                 cli.target
                     .as_deref()
-                    .and_then(zapfast::safety::group_invite_code),
+                    .and_then(whatsapplinux::safety::group_invite_code),
                 Some("KqTP1zA4tFJLolS2usUzpA".into()),
                 "{argument}"
             );
@@ -975,17 +666,17 @@ mod target_cli_tests {
     #[test]
     fn a_target_argument_carries_its_template() {
         let cli = Cli::try_parse_from([
-            "zapfast",
+            "WhatsAppLinux",
             "whatsapp://send?phone=20123456789&text=Hi%20there",
         ])
         .unwrap();
-        let request = zapfast::target::parse(cli.target.as_deref().unwrap()).unwrap();
+        let request = whatsapplinux::target::parse(cli.target.as_deref().unwrap()).unwrap();
         assert_eq!(request.text.as_deref(), Some("Hi there"));
         // What the second launch sends is what the running copy reads back.
         let verb = request.verb();
         assert!(verb.starts_with("open 20123456789@s.whatsapp.net\t"));
         assert_eq!(
-            zapfast::target::Request::from_verb(verb.strip_prefix("open ").unwrap()),
+            whatsapplinux::target::Request::from_verb(verb.strip_prefix("open ").unwrap()),
             Some(request)
         );
     }
@@ -996,13 +687,13 @@ mod target_cli_tests {
     #[test]
     fn the_subcommand_and_the_target_stay_apart() {
         assert!(matches!(
-            Cli::try_parse_from(["zapfast", "reload-themes"])
+            Cli::try_parse_from(["WhatsAppLinux", "reload-themes"])
                 .unwrap()
                 .command,
             Some(Control::ReloadThemes)
         ));
-        assert!(Cli::try_parse_from(["zapfast", "reload-themes", "20123456789"]).is_err());
-        let cli = Cli::try_parse_from(["zapfast", "wa.me/20123456789"]).unwrap();
+        assert!(Cli::try_parse_from(["WhatsAppLinux", "reload-themes", "20123456789"]).is_err());
+        let cli = Cli::try_parse_from(["WhatsAppLinux", "wa.me/20123456789"]).unwrap();
         assert!(cli.command.is_none());
         assert_eq!(cli.target.as_deref(), Some("wa.me/20123456789"));
     }
@@ -1010,11 +701,11 @@ mod target_cli_tests {
     /// `quit` is the subcommand, not a chat to open, and takes no chat.
     #[test]
     fn quit_is_a_subcommand() {
-        let cli = Cli::try_parse_from(["zapfast", "quit"]).unwrap();
+        let cli = Cli::try_parse_from(["WhatsAppLinux", "quit"]).unwrap();
         assert!(matches!(cli.command, Some(Control::Quit)));
         assert!(cli.target.is_none());
         assert_eq!(Control::Quit.verb(), "quit");
-        assert!(Cli::try_parse_from(["zapfast", "quit", "20123456789"]).is_err());
+        assert!(Cli::try_parse_from(["WhatsAppLinux", "quit", "20123456789"]).is_err());
     }
 
     /// Quitting succeeds when the running copy takes it and, quietly, when
@@ -1037,9 +728,9 @@ mod target_cli_tests {
     /// A launch with nothing to open still works: the target is optional.
     #[test]
     fn a_launch_without_a_target_still_parses() {
-        let cli = Cli::try_parse_from(["zapfast"]).unwrap();
+        let cli = Cli::try_parse_from(["WhatsAppLinux"]).unwrap();
         assert!(cli.target.is_none());
-        let cli = Cli::try_parse_from(["zapfast", "--start-hidden"]).unwrap();
+        let cli = Cli::try_parse_from(["WhatsAppLinux", "--start-hidden"]).unwrap();
         assert!(cli.start_hidden);
         assert!(cli.target.is_none());
     }
@@ -1048,81 +739,15 @@ mod target_cli_tests {
     /// leave the chat behind a tray nobody is looking at.
     #[test]
     fn a_link_overrides_a_hidden_start() {
-        assert!(!start_hidden(true, true, false, false), "a link is shown");
+        assert!(!start_hidden(true, true, false), "a link is shown");
         assert!(
-            start_hidden(true, false, false, false),
+            start_hidden(true, false, false),
             "autostart stays hidden"
         );
-        assert!(!start_hidden(false, false, false, false));
+        assert!(!start_hidden(false, false, false));
         assert!(
-            !start_hidden(true, false, true, false),
-            "a demo is its own run"
-        );
-        assert!(
-            !start_hidden(true, false, false, true),
+            !start_hidden(true, false, true),
             "an update is not seen"
-        );
-    }
-}
-
-#[cfg(all(test, feature = "demo"))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn tour_cli_accepts_manual_and_delayed_starts() {
-        let cli = Cli::try_parse_from(["zapfast", "--demo-tour"]).unwrap();
-        assert!(cli.demo_tour);
-        assert!(cli.demo_tour_delay.is_none());
-        let cli =
-            Cli::try_parse_from(["zapfast", "--demo-tour", "--demo-tour-delay", "5000"]).unwrap();
-        assert_eq!(cli.demo_tour_delay, Some(5000));
-        assert!(Cli::try_parse_from(["zapfast", "--demo-tour-delay", "5000"]).is_err());
-        assert!(Cli::try_parse_from(["zapfast", "--demo-tour", "--demo-page", "login",]).is_err());
-    }
-
-    #[test]
-    fn tour_cli_picks_a_script_and_a_frame_capture() {
-        let cli = Cli::try_parse_from(["zapfast", "--demo-tour"]).unwrap();
-        assert_eq!(
-            tour_script(&cli.demo_tour_script),
-            zapfast::demo::tour::Script::Launch
-        );
-        let cli = Cli::try_parse_from([
-            "zapfast",
-            "--demo-tour",
-            "--demo-tour-script",
-            "whats-new",
-            "--demo-tour-frames",
-            "frames",
-            "--demo-fps",
-            "60",
-        ])
-        .unwrap();
-        assert_eq!(
-            tour_script(&cli.demo_tour_script),
-            zapfast::demo::tour::Script::WhatsNew
-        );
-        assert_eq!(
-            cli.demo_tour_frames.as_deref(),
-            Some(std::path::Path::new("frames"))
-        );
-        assert_eq!(cli.demo_fps, Some(60));
-        assert!(
-            Cli::try_parse_from(["zapfast", "--demo-tour", "--demo-tour-script", "other"]).is_err()
-        );
-        assert!(Cli::try_parse_from(["zapfast", "--demo-tour-script", "whats-new"]).is_err());
-        assert!(Cli::try_parse_from(["zapfast", "--demo-tour", "--demo-fps", "30"]).is_err());
-        assert!(
-            Cli::try_parse_from([
-                "zapfast",
-                "--demo-tour",
-                "--demo-tour-frames",
-                "frames",
-                "--demo-tour-delay",
-                "5000",
-            ])
-            .is_err()
         );
     }
 }
@@ -1137,7 +762,7 @@ mod startup_failure_tests {
 
     #[test]
     fn a_graphics_failure_names_the_driver_requirement_and_the_details() {
-        let log = std::path::Path::new("C:/zapfast/zapfast.log");
+        let log = std::path::Path::new("C:/WhatsAppLinux/WhatsAppLinux.log");
         let text = startup_failure_text(
             ENGLISH,
             true,
@@ -1156,9 +781,9 @@ mod startup_failure_tests {
             ENGLISH,
             false,
             "The directory is not writable",
-            std::path::Path::new("zapfast.log"),
+            std::path::Path::new("WhatsAppLinux.log"),
         );
-        assert!(text.starts_with("ZapFast could not start."));
+        assert!(text.starts_with("WhatsAppLinux could not start."));
         assert!(!text.contains("OpenGL"));
         assert!(text.contains("The directory is not writable"));
     }
@@ -1171,10 +796,10 @@ mod startup_failure_tests {
             ENGLISH,
             false,
             "could not read {log}",
-            std::path::Path::new("zapfast.log"),
+            std::path::Path::new("WhatsAppLinux.log"),
         );
         assert!(text.contains("Details: could not read {log}"));
-        assert_eq!(text.matches("zapfast.log").count(), 1);
+        assert_eq!(text.matches("WhatsAppLinux.log").count(), 1);
     }
 
     /// The log's path is shown as it came too, even when a folder of it
@@ -1185,10 +810,10 @@ mod startup_failure_tests {
             ENGLISH,
             false,
             "The directory is not writable",
-            std::path::Path::new("C:/Users/{details}/zapfast.log"),
+            std::path::Path::new("C:/Users/{details}/WhatsAppLinux.log"),
         );
         assert!(
-            text.contains("The log may say more: C:/Users/{details}/zapfast.log"),
+            text.contains("The log may say more: C:/Users/{details}/WhatsAppLinux.log"),
             "{text}"
         );
         assert_eq!(text.matches("The directory is not writable").count(), 1);
@@ -1241,7 +866,7 @@ mod log_filter_tests {
         assert!(matches(
             filter,
             log::Level::Warn,
-            "zapfast::backend::worker"
+            "whatsapplinux::backend::worker"
         ));
     }
 

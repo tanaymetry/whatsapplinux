@@ -150,7 +150,7 @@ fn header(app: &mut App, ui: &mut egui::Ui) {
             bottom: HEADER_BOTTOM as i8,
         })
         .show(ui, |ui| {
-            // Where ZapFast draws the title bar, the header's top drags the
+            // Where WhatsAppLinux draws the title bar, the header's top drags the
             // window and keeps clear of the caption buttons over a corner it
             // reaches: the left one, or both while it fills a narrow window.
             let top = ui.max_rect();
@@ -410,7 +410,7 @@ enum HeaderButton {
 const HEADER_ICON: f32 = 18.0;
 
 /// What the list header's first row needs beside the caption buttons
-/// ZapFast draws: the title and its buttons.
+/// WhatsAppLinux draws: the title and its buttons.
 const LIST_HEADER_MIN_CONTENT: f32 = 230.0;
 
 /// The buttons on the right of the chat list header, rightmost first, as
@@ -715,7 +715,7 @@ pub fn chat_row_id(chat: &str) -> egui::Id {
 }
 
 /// Stable id of the menu `App::open_chat_menu` keeps open, for tests.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub fn chat_menu_id(chat: &str) -> egui::Id {
     egui::Id::unique(("chat-menu", chat))
 }
@@ -1169,12 +1169,12 @@ fn starred_row(
                 .layer_id_at(pos)
                 .is_none_or(|layer| layer == response.layer_id)
         });
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     let force_menu = app
         .open_list_menu
         .as_ref()
         .is_some_and(|(chat, id)| chat == &message.chat && id == &message.id);
-    #[cfg(not(any(test, feature = "demo")))]
+    #[cfg(not(test))]
     let force_menu = false;
     let open = if right_clicked || force_menu {
         Some(egui::SetOpenCommand::Bool(true))
@@ -2032,7 +2032,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, chat: &Chat) -> egui::Response {
     let menu = fastframe_ui::Menu::new()
         .id(response.id.with("popup"))
         .min_width(MENU_MIN_WIDTH);
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     let menu = if app.open_chat_menu.as_deref() == Some(chat.id.as_str()) {
         let id = chat_menu_id(&chat.id);
         if !egui::Popup::is_id_open(ui.ctx(), id) {
@@ -3064,7 +3064,7 @@ mod tests {
         }
     }
 
-    /// fastframe's menu brings ZapFast's type-ahead to the chat list's
+    /// fastframe's menu brings WhatsAppLinux's type-ahead to the chat list's
     /// menu: a letter moves to the next row starting with it, the same
     /// letter again to the one after, and Enter chooses it.
     #[test]
@@ -3173,7 +3173,7 @@ mod tests {
     #[test]
     fn alt_navigation_scrolls_the_destination_chat_into_view() {
         let root = std::env::temp_dir().join(format!(
-            "zapfast-chat-list-{}-{:?}",
+            "WhatsAppLinux-chat-list-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -3760,3 +3760,4 @@ mod tests {
         assert!(center.y - 10.0 >= rail.top(), "the badge fits its cell");
     }
 }
+

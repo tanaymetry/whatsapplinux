@@ -366,7 +366,7 @@ impl Player {
     }
 
     /// Holds a paused clip of `message`, without a sound device.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     pub fn hold_paused(&mut self, message: &str) {
         let samples = Arc::new(vec![0.0; 48_000 * 4]);
         self.loaded = Some(Loaded {
@@ -698,7 +698,7 @@ impl Recorder {
     /// Records a synthetic voice instead of the microphone, at the pace a
     /// real take would, for offline demos: the waveform grows while it runs
     /// and sending it yields that many seconds of a speech-like tone.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     pub fn simulated(waker: Waker) -> Self {
         Self::spawn(waker, rehearse)
     }
@@ -743,7 +743,7 @@ impl Recorder {
     }
 
     /// Simulated recorder for demos and tests.
-    #[cfg(any(test, feature = "demo"))]
+    #[cfg(test)]
     pub fn rehearsal() -> Self {
         let levels: Vec<f32> = (0..90)
             .map(|index| 0.05 + 0.2 * ((index as f32 * 0.6).sin().abs()))
@@ -839,7 +839,7 @@ impl Drop for Recorder {
 }
 
 /// A speech-like tone for [`Recorder::simulated`], one level per 50 ms.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 fn rehearse(stop: &AtomicBool, live: &Live, wake: &dyn Fn()) -> Result<Vec<f32>, String> {
     live.begin();
     let segment = voice::RATE as usize / 20;
@@ -1523,7 +1523,7 @@ mod tests {
     #[ignore = "makes a sound on this machine"]
     fn plays_a_clip_on_this_machine() {
         let dir = std::env::temp_dir();
-        let path = dir.join("zapfast-audio-test.ogg");
+        let path = dir.join("WhatsAppLinux-audio-test.ogg");
         let tone: Vec<f32> = (0..voice::RATE)
             .map(|i| (i as f32 * 330.0 * std::f32::consts::TAU / voice::RATE as f32).sin() * 0.3)
             .collect();
@@ -1558,7 +1558,7 @@ mod tests {
     #[ignore = "makes a sound on this machine"]
     fn doubles_the_position_rate_on_this_machine() {
         let dir = std::env::temp_dir();
-        let path = dir.join("zapfast-audio-speed-test.ogg");
+        let path = dir.join("WhatsAppLinux-audio-speed-test.ogg");
         let tone: Vec<f32> = (0..voice::RATE * 2)
             .map(|i| (i as f32 * 330.0 * std::f32::consts::TAU / voice::RATE as f32).sin() * 0.3)
             .collect();
@@ -1639,3 +1639,4 @@ mod tests {
         assert!(samples.iter().any(|sample| sample.abs() > 0.05));
     }
 }
+
